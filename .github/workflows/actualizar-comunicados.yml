@@ -1,0 +1,21 @@
+name: Actualizar Comunicados TV
+
+on:
+  repository_dispatch:
+    types: [actualizar_comunicados]
+
+permissions:
+  contents: read
+
+jobs:
+  recibir_comunicado:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Confirmar evento recibido
+        run: |
+          echo "Evento recibido desde Power Automate"
+          echo "Actualización de comunicados solicitada"
