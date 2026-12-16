@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FRISA Aerospace | Comunicados TV</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: black;
+}
+
+#pantalla {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: black;
+}
+
+#slide {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#mensaje {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+    transform: translateY(-50%);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="pantalla">
+
+    <img id="slide" alt="Comunicado operativo">
+
+    <div id="mensaje">
+        Cargando comunicados...
+    </div>
+
+</div>
+
+<script>
+
+// CONFIGURACION
+
+const TIEMPO_SLIDE = 15000;
+
+let comunicados = [];
+let posicion = 0;
+
+const imagen = document.getElementById("slide");
+const mensaje = document.getElementById("mensaje");
+
+// MOSTRAR COMUNICADO
+
+function mostrarComunicado() {
+
+    if (comunicados.length === 0) {
+        imagen.style.display = "none";
+        mensaje.style.display = "block";
+        mensaje.textContent = "No hay comunicados disponibles";
+        return;
+    }
+
+    imagen.style.display = "block";
+    mensaje.style.display = "none";
+
+    imagen.src = comunicados[posicion];
+
+    posicion = (posicion + 1) % comunicados.length;
+}
+
+// CARGAR COMUNICADOS
+
+async function cargarComunicados() {
+
+    try {
+
+        const respuesta = await fetch(
+            "slides.json?t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar slides.json");
+        }
+
+        const datos = await respuesta.json();
+
+        if (!Array.isArray(datos)) {
+            throw new Error("Formato de comunicados incorrecto");
+        }
+
+        comunicados = datos.filter(
+            archivo => typeof archivo === "string"
+        );
+
+        if (posicion >= comunicados.length) {
+            posicion = 0;
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (comunicados.length === 0) {
+            mensaje.textContent =
+                "Esperando conexión con los comunicados...";
+        }
+    }
+}
+
+// INICIAR
+
+async function iniciar() {
+
+    await cargarComunicados();
+
+    mostrarComunicado();
+
+    setInterval(
+        mostrarComunicado,
+        TIEMPO_SLIDE
+    );
+
+    // Revisar cambios cada 30 segundos
+    setInterval(
+        cargarComunicados,
+        30000
+    );
+}
+
+iniciar();
+
+</script>
+
+</body>
+</html>
